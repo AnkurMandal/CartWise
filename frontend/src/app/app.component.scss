@@ -23,6 +23,13 @@ nav {
   align-items: center;
   gap: 8px;
   min-width: 0;
+
+  a,
+  button {
+    flex-shrink: 0;
+    letter-spacing: normal;
+    white-space: nowrap;
+  }
 }
 
 .user-name {
@@ -35,10 +42,16 @@ nav {
 
 @media (max-width: 600px) {
   header {
+    gap: 8px;
     padding: 10px 16px;
   }
 
+  nav {
+    gap: 4px;
+  }
+
+  // The name does not fit next to the links on a phone.
   .user-name {
-    max-width: 90px;
+    display: none;
   }
 }

@@ -56,7 +56,20 @@ thead th {
 }
 
 tbody th {
+  padding-block: 6px;
   font-weight: 500;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  button {
+    flex-shrink: 0;
+    color: var(--green);
+  }
 }
 
 small {
@@ -112,7 +125,7 @@ small {
   tr > th:first-child {
     position: sticky;
     left: 0;
-    min-width: 120px;
+    min-width: 150px;
     background: var(--surface);
     border-right: 1px solid var(--border);
   }

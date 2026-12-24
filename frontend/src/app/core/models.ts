@@ -58,3 +58,46 @@ export interface AuthResponse {
   expiresAt: string;
   user: User;
 }
+
+export interface ShoppingListItem {
+  itemId: number;
+  name: string;
+  unit: string;
+  quantity: number;
+  /** Null when no store sells the item at this pincode. */
+  lowestPrice: number | null;
+  cheapestStores: string[];
+}
+
+export interface OrderLine {
+  itemId: number;
+  name: string;
+  unit: string;
+  quantity: number;
+  amount: number;
+}
+
+export interface StoreOrder {
+  storeId: number;
+  storeName: string;
+  lines: OrderLine[];
+  subtotal: number;
+  deliveryFee: number;
+  smallCartFee: number;
+  total: number;
+  missingItems: string[];
+}
+
+export interface SplitOrder {
+  orders: StoreOrder[];
+  total: number;
+  /** Null when no single store sells the whole list, so there is nothing to compare with. */
+  savings: number | null;
+}
+
+export interface ShoppingList {
+  items: ShoppingListItem[];
+  storeOptions: StoreOrder[];
+  bestSingleStore: StoreOrder | null;
+  bestSplit: SplitOrder | null;
+}

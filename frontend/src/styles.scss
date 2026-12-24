@@ -47,6 +47,11 @@ a {
   border-radius: 4px;
 }
 
+// The default button colour is too dark to read on the dark snack bar.
+.mat-mdc-snack-bar-container {
+  --mat-snack-bar-button-color: #81c784;
+}
+
 .error-message {
   color: #a3261d;
 }

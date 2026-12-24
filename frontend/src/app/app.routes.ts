@@ -1,10 +1,18 @@
 import { Routes } from '@angular/router';
+import { authGuard } from './core/auth.guard';
 import { CompareComponent } from './features/compare/compare.component';
 
 export const routes: Routes = [
   { path: '', component: CompareComponent, title: 'Compare prices | CartWise' },
 
   // Lazy loaded: the browser downloads these pages only when they are opened.
+  {
+    path: 'shopping-list',
+    title: 'Shopping list | CartWise',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/shopping-list/shopping-list.component').then((m) => m.ShoppingListComponent),
+  },
   {
     path: 'login',
     title: 'Log in | CartWise',

@@ -65,8 +65,16 @@
                 @for (item of page.items; track item.itemId) {
                   <tr>
                     <th scope="row">
-                      {{ item.name }}
-                      <small>{{ item.unit }}</small>
+                      <div class="item">
+                        <div>
+                          {{ item.name }}
+                          <small>{{ item.unit }}</small>
+                        </div>
+                        <button mat-icon-button type="button" [disabled]="addingItemId() === item.itemId"
+                          (click)="addToList(item)" [attr.aria-label]="'Add ' + item.name + ' to shopping list'">
+                          <mat-icon>add_shopping_cart</mat-icon>
+                        </button>
+                      </div>
                     </th>
                     <!-- The API sends one price per store, in the same order as the stores list. -->
                     @for (price of item.prices; track price.storeId) {

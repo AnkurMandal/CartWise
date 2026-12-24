@@ -1,0 +1,42 @@
+:host {
+  display: block;
+  font-size: 0.875rem;
+}
+
+h4 {
+  margin: 0 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+dl {
+  margin: 0;
+}
+
+dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 3px 0;
+}
+
+dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+small,
+.fee {
+  color: var(--text-muted);
+}
+
+small {
+  white-space: nowrap;
+}
+
+.total {
+  margin-top: 4px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+  font-weight: 600;
+}

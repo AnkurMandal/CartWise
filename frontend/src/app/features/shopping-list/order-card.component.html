@@ -1,0 +1,23 @@
+<h4>{{ order.storeName }}</h4>
+<dl>
+  @for (line of order.lines; track line.itemId) {
+    <div>
+      <dt>{{ line.name }} <small>{{ line.unit }} × {{ line.quantity }}</small></dt>
+      <dd>{{ line.amount | currency: 'INR' : 'symbol' : '1.0-2' }}</dd>
+    </div>
+  }
+  <div class="fee">
+    <dt>Delivery fee</dt>
+    <dd>{{ order.deliveryFee | currency: 'INR' : 'symbol' : '1.0-2' }}</dd>
+  </div>
+  @if (order.smallCartFee > 0) {
+    <div class="fee">
+      <dt>Small-cart fee</dt>
+      <dd>{{ order.smallCartFee | currency: 'INR' : 'symbol' : '1.0-2' }}</dd>
+    </div>
+  }
+  <div class="total">
+    <dt>{{ order.storeName }} total</dt>
+    <dd>{{ order.total | currency: 'INR' : 'symbol' : '1.0-2' }}</dd>
+  </div>
+</dl>

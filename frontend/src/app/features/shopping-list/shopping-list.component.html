@@ -1,0 +1,126 @@
+<div class="page">
+  <div class="heading">
+    <h1>Shopping list</h1>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Location</mat-label>
+      <mat-select [value]="location.pincode()" (selectionChange)="changePincode($event.value)">
+        @for (pincode of pincodes; track pincode.code) {
+          <mat-option [value]="pincode.code">{{ pincode.city }} {{ pincode.code }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="progress">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading shopping list"></mat-progress-bar>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="panel message" role="alert">
+      <p class="error-message">{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    @if (list(); as list) {
+      @if (list.items.length === 0) {
+        <div class="panel message">
+          <p>Your list is empty. Add items from the price table to see the cheapest way to buy them.</p>
+          <a mat-flat-button color="primary" routerLink="/">Find items</a>
+        </div>
+      } @else {
+        <div class="columns">
+          <ul class="panel items">
+            @for (item of list.items; track item.itemId) {
+              <li>
+                <div class="details">
+                  {{ item.name }} <small>{{ item.unit }}</small>
+                  @if (item.lowestPrice === null) {
+                    <p class="not-sold">Not sold at this location, so it is left out of the totals.</p>
+                  } @else {
+                    <p>
+                      <strong>{{ item.lowestPrice | currency: 'INR' : 'symbol' : '1.0-2' }}</strong>
+                      at {{ item.cheapestStores.join(' or ') }}
+                    </p>
+                  }
+                </div>
+
+                <div class="quantity">
+                  <button mat-icon-button type="button" [disabled]="loading() || item.quantity === 1"
+                    (click)="changeQuantity(item, -1)" [attr.aria-label]="'Buy fewer: ' + item.name">
+                    <mat-icon>remove</mat-icon>
+                  </button>
+                  <span>{{ item.quantity }}</span>
+                  <button mat-icon-button type="button" [disabled]="loading() || item.quantity === maxQuantity"
+                    (click)="changeQuantity(item, 1)" [attr.aria-label]="'Buy more: ' + item.name">
+                    <mat-icon>add</mat-icon>
+                  </button>
+                  <button mat-icon-button type="button" [disabled]="loading()"
+                    (click)="remove(item)" [attr.aria-label]="'Remove ' + item.name">
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+
+          @if (list.storeOptions.length > 0) {
+            <div class="options">
+              <!-- The API only sends a split when it is cheaper than the best single app. -->
+              <section class="panel" [class.best]="list.bestSplit">
+                <h2>Split across two apps</h2>
+                @if (list.bestSplit; as split) {
+                  <p class="price">{{ split.total | currency: 'INR' : 'symbol' : '1.0-2' }}</p>
+                  @if (split.savings !== null) {
+                    <p>Cheapest option. Saves {{ split.savings | currency: 'INR' : 'symbol' : '1.0-2' }} after all fees.</p>
+                  } @else {
+                    <p>Cheapest option. No single app sells everything on your list.</p>
+                  }
+                  @for (order of split.orders; track order.storeId) {
+                    <app-order-card [order]="order"></app-order-card>
+                  }
+                } @else if (list.bestSingleStore) {
+                  <p>Not worth it for this list. The extra fees would cost more than you save.</p>
+                } @else {
+                  <p>No two apps together sell everything on your list.</p>
+                }
+              </section>
+
+              <section class="panel" [class.best]="!list.bestSplit && list.bestSingleStore">
+                <h2>Everything from one app</h2>
+                @if (list.bestSingleStore; as order) {
+                  <p class="price">{{ order.total | currency: 'INR' : 'symbol' : '1.0-2' }}</p>
+                  @if (!list.bestSplit) {
+                    <p>Cheapest option.</p>
+                  }
+                  <app-order-card [order]="order"></app-order-card>
+                } @else {
+                  <p>No single app sells everything on your list.</p>
+                }
+
+                <table>
+                  <caption>All apps, with fees</caption>
+                  <tbody>
+                    @for (order of list.storeOptions; track order.storeId) {
+                      <tr>
+                        <th scope="row">
+                          {{ order.storeName }}
+                          @if (order.missingItems.length > 0) {
+                            <small>Does not sell {{ order.missingItems.join(', ') }}</small>
+                          }
+                        </th>
+                        <td>{{ order.total | currency: 'INR' : 'symbol' : '1.0-2' }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </section>
+            </div>
+          }
+        </div>
+      }
+    }
+  }
+</div>
