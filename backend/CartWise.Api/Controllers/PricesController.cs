@@ -1,7 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using CartWise.Api.Dtos;
+using CartWise.Api.Entities;
 using CartWise.Api.Services;
 using CartWise.Api.Validation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CartWise.Api.Controllers;
@@ -26,8 +28,11 @@ public class PricesController(IPriceService prices) : ControllerBase
         int itemId, [FromQuery, Required, Pincode] string pincode) =>
         await prices.CompareItemAsync(itemId, pincode);
 
-    /// <summary>Adds or updates the price of an item in one store at one pincode.</summary>
+    /// <summary>Adds or updates the price of an item in one store at one pincode. Admin only.</summary>
     [HttpPut]
+    [Authorize(Roles = UserRoles.Admin)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]

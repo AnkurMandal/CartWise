@@ -1,15 +1,22 @@
 using System.Reflection;
+using System.Text;
 using CartWise.Api.Data;
+using CartWise.Api.Entities;
 using CartWise.Api.Middleware;
 using CartWise.Api.Repositories;
 using CartWise.Api.Services;
 using CartWise.Api.Services.PriceProviders;
+using CartWise.Api.Settings;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
+builder.Services.AddProblemDetails();
 
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -17,13 +24,42 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<ICatalogRepository, CatalogRepository>();
 builder.Services.AddScoped<IItemRepository, ItemRepository>();
 builder.Services.AddScoped<IPriceRepository, PriceRepository>();
+builder.Services.AddScoped<IUserRepository, UserRepository>();
 
 builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IPriceService, PriceService>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddSingleton<ITokenService, TokenService>();
+builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 // Swap this one line to plug in a live price source later.
 builder.Services.AddScoped<IPriceProvider, DatabasePriceProvider>();
+
+// Stop at startup with a clear message if the signing key is missing or too short to be safe.
+var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>() ?? new JwtSettings();
+if (Encoding.UTF8.GetByteCount(jwt.Key) < 32)
+    throw new InvalidOperationException("Jwt:Key is missing or shorter than 32 bytes. Run scripts/set-jwt-key.ps1 once.");
+
+builder.Services.AddSingleton(jwt);
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        // Keep the short claim names ("sub", "role") instead of the long legacy .NET ones.
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidIssuer = jwt.Issuer,
+            ValidAudience = jwt.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Key)),
+            ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+            NameClaimType = "name",
+            RoleClaimType = "role",
+            ClockSkew = TimeSpan.FromSeconds(30) // the default would accept tokens 5 minutes after expiry
+        };
+    });
+builder.Services.AddAuthorization();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
@@ -38,12 +74,27 @@ builder.Services.AddSwaggerGen(options =>
     // Show the /// comments from the code in the Swagger page.
     var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
     options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFile));
+
+    // Adds the "Authorize" button, so protected endpoints can be tested from the Swagger page.
+    var bearerScheme = new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Paste the token from login, without the word Bearer.",
+        Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
+    };
+    options.AddSecurityDefinition("Bearer", bearerScheme);
+    options.AddSecurityRequirement(new OpenApiSecurityRequirement { [bearerScheme] = [] });
 });
 
 var app = builder.Build();
 
 // First in the pipeline, so it catches errors from everything after it.
 app.UseMiddleware<ErrorHandlingMiddleware>();
+
+// Gives empty error responses, such as 401 and 403, the same JSON format as our other errors.
+app.UseStatusCodePages();
 
 if (app.Environment.IsDevelopment())
 {
@@ -54,6 +105,10 @@ if (app.Environment.IsDevelopment())
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
         await db.Database.MigrateAsync();
         await DbSeeder.SeedAsync(db);
+        await AdminSeeder.SeedAsync(
+            db,
+            scope.ServiceProvider.GetRequiredService<IPasswordHasher<User>>(),
+            app.Configuration.GetSection("AdminUser").Get<AdminUserSettings>());
     }
 
     app.UseSwagger();
@@ -62,7 +117,8 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
+app.UseAuthentication(); // who are you? (reads the token)
+app.UseAuthorization();  // are you allowed? (checks the role)
 
 app.MapControllers();
 

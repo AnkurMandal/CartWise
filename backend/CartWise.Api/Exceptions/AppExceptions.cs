@@ -8,5 +8,8 @@ public class NotFoundException(string message) : Exception(message);
 /// <summary>The request refers to something invalid (400).</summary>
 public class BadRequestException(string message) : Exception(message);
 
+/// <summary>The user is not logged in, or the login details are wrong (401).</summary>
+public class UnauthorizedException(string message) : Exception(message);
+
 /// <summary>The request clashes with data that already exists (409).</summary>
 public class ConflictException(string message) : Exception(message);

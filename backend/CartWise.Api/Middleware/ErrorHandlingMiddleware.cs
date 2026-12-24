@@ -20,6 +20,7 @@ public class ErrorHandlingMiddleware(RequestDelegate next, ILogger<ErrorHandling
             {
                 NotFoundException => (StatusCodes.Status404NotFound, ex.Message),
                 BadRequestException => (StatusCodes.Status400BadRequest, ex.Message),
+                UnauthorizedException => (StatusCodes.Status401Unauthorized, ex.Message),
                 ConflictException => (StatusCodes.Status409Conflict, ex.Message),
                 DbUpdateException { InnerException: SqlException sql } when IsDuplicateKey(sql) =>
                     (StatusCodes.Status409Conflict, "This record already exists."),
