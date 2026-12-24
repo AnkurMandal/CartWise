@@ -1,0 +1,83 @@
+@use '@angular/material' as mat;
+
+@include mat.core();
+
+$theme: mat.define-light-theme((
+  color: (
+    primary: mat.define-palette(mat.$green-palette, 800),
+    accent: mat.define-palette(mat.$green-palette, 600),
+  ),
+  typography: mat.define-typography-config($font-family: 'Inter, sans-serif'),
+  density: 0,
+));
+
+@include mat.all-component-themes($theme);
+
+:root {
+  --text: #1c2521;
+  --text-muted: #5b6761;
+  --border: #dfe4e0;
+  --surface: #ffffff;
+  --background: #f5f7f5;
+  --green: #2e7d32; // same as the primary colour of the Material theme
+  --green-soft: #e8f5e9;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  background: var(--background);
+  font-family: Inter, sans-serif;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: var(--green);
+}
+
+// Material leaves outlined fields transparent, which looks grey on our page background.
+.mat-mdc-text-field-wrapper.mdc-text-field--outlined {
+  background: var(--surface);
+  border-radius: 4px;
+}
+
+.error-message {
+  color: #a3261d;
+}
+
+// Shared by the login and register pages.
+.auth-page {
+  max-width: 400px;
+  margin: 48px auto;
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  .switch-link {
+    margin: 24px 0 0;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 480px) {
+    margin: 16px;
+    padding: 24px 20px;
+  }
+}

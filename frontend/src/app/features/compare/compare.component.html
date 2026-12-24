@@ -1,0 +1,104 @@
+<div class="page">
+  <h1>Compare grocery prices</h1>
+
+  <form class="filters" [formGroup]="filters">
+    <mat-form-field class="search" appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Search items</mat-label>
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+      <input matInput type="search" formControlName="search" placeholder="Milk, atta, onion" maxlength="100">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Category</mat-label>
+      <mat-select formControlName="categoryId">
+        <mat-option [value]="0">All categories</mat-option>
+        @for (category of categories(); track category.id) {
+          <mat-option [value]="category.id">{{ category.name }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Location</mat-label>
+      <mat-select formControlName="pincode">
+        @for (pincode of pincodes; track pincode.code) {
+          <mat-option [value]="pincode.code">{{ pincode.city }} {{ pincode.code }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+
+  <section class="results" [attr.aria-busy]="loading()">
+    <div class="progress">
+      @if (loading()) {
+        <mat-progress-bar mode="indeterminate" aria-label="Loading prices"></mat-progress-bar>
+      }
+    </div>
+
+    @if (error()) {
+      <div class="message" role="alert">
+        <p class="error-message">{{ error() }}</p>
+        <button mat-stroked-button type="button" (click)="loadPage()">Try again</button>
+      </div>
+    } @else {
+      @if (result(); as page) {
+        @if (page.items.length === 0) {
+          <div class="message">
+            <p>No items match your search.</p>
+            <button mat-stroked-button type="button" (click)="clearFilters()">Clear filters</button>
+          </div>
+        } @else {
+          <div class="table-scroll" role="region" aria-label="Price comparison" tabindex="0">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Item</th>
+                  @for (store of stores(); track store.id) {
+                    <th scope="col" class="price">
+                      {{ store.name }}
+                      <small>{{ store.deliveryFee | currency: 'INR' : 'symbol' : '1.0-2' }} delivery</small>
+                    </th>
+                  }
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of page.items; track item.itemId) {
+                  <tr>
+                    <th scope="row">
+                      {{ item.name }}
+                      <small>{{ item.unit }}</small>
+                    </th>
+                    <!-- The API sends one price per store, in the same order as the stores list. -->
+                    @for (price of item.prices; track price.storeId) {
+                      <td class="price" [class.cheapest]="price.isCheapest">
+                        @if (price.amount === null) {
+                          <small>Not sold</small>
+                        } @else {
+                          {{ price.amount | currency: 'INR' : 'symbol' : '1.0-2' }}
+                          @if (price.isCheapest) {
+                            <small>Cheapest</small>
+                          }
+                        }
+                      </td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+
+          <mat-paginator
+            [length]="page.totalCount"
+            [pageIndex]="pageIndex"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="[10, 20, 50]"
+            (page)="changePage($event)"
+            aria-label="Select page of items">
+          </mat-paginator>
+        }
+      }
+    }
+  </section>
+
+  <p class="note">Demo project with sample prices. These are not live prices from the apps.</p>
+</div>

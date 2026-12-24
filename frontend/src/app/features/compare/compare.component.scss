@@ -1,0 +1,119 @@
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 24px;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  gap: 12px;
+  margin: 24px 0 16px;
+}
+
+.results {
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+// Always takes up space, so the table does not jump when loading starts.
+.progress {
+  height: 4px;
+}
+
+.message {
+  padding: 48px 24px;
+  text-align: center;
+
+  p {
+    margin: 0 0 16px;
+  }
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+thead th {
+  font-size: 0.875rem;
+  font-weight: 600;
+  vertical-align: top;
+}
+
+tbody th {
+  font-weight: 500;
+}
+
+small {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.price {
+  width: 16%;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cheapest {
+  color: var(--green);
+  background: var(--green-soft);
+  font-weight: 700;
+
+  small {
+    color: var(--green);
+    font-weight: 500;
+  }
+}
+
+.note {
+  margin: 16px 0 0;
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 720px) {
+  .page {
+    padding: 20px 16px;
+  }
+
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .search {
+    grid-column: 1 / -1;
+  }
+
+  th,
+  td {
+    padding: 10px 12px;
+  }
+
+  // Keep the item name visible while scrolling sideways through the stores.
+  tr > th:first-child {
+    position: sticky;
+    left: 0;
+    min-width: 120px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+  }
+}

@@ -1,0 +1,20 @@
+<header>
+  <a class="brand" routerLink="/">
+    <img src="assets/logo.svg" alt="" width="32" height="32">
+    CartWise
+  </a>
+
+  <nav>
+    @if (auth.user(); as user) {
+      <span class="user-name">{{ user.name }}</span>
+      <button mat-stroked-button type="button" (click)="auth.logout()">Log out</button>
+    } @else {
+      <a mat-button routerLink="/login">Log in</a>
+      <a mat-flat-button color="primary" routerLink="/register">Sign up</a>
+    }
+  </nav>
+</header>
+
+<main>
+  <router-outlet></router-outlet>
+</main>

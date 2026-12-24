@@ -61,6 +61,12 @@ builder.Services
     });
 builder.Services.AddAuthorization();
 
+// Browsers block calls between different origins (here :4200 and :5235) unless the API allows them.
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? [])
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
@@ -115,7 +121,11 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+// Not needed on a developer machine, where a redirect would break the browser's CORS check.
+if (!app.Environment.IsDevelopment())
+    app.UseHttpsRedirection();
+
+app.UseCors();
 
 app.UseAuthentication(); // who are you? (reads the token)
 app.UseAuthorization();  // are you allowed? (checks the role)
