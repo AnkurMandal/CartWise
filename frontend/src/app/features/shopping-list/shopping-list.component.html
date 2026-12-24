@@ -2,14 +2,7 @@
   <div class="heading">
     <h1>Shopping list</h1>
 
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Location</mat-label>
-      <mat-select [value]="location.pincode()" (selectionChange)="changePincode($event.value)">
-        @for (pincode of pincodes; track pincode.code) {
-          <mat-option [value]="pincode.code">{{ pincode.city }} {{ pincode.code }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+    <app-pincode-select (changed)="load()"></app-pincode-select>
   </div>
 
   <div class="progress">

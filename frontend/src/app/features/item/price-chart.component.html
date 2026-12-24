@@ -1,0 +1,29 @@
+<div class="chart">
+  <canvas #canvas role="img" aria-label="Line chart of daily prices per app. The table below has the same numbers."></canvas>
+</div>
+
+<details>
+  <summary>Show as table</summary>
+  <div class="table-scroll" role="region" aria-label="Daily prices" tabindex="0">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">Date</th>
+          @for (store of history; track store.storeId) {
+            <th scope="col">{{ store.storeName }}</th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (day of days; track day.date) {
+          <tr>
+            <th scope="row">{{ day.date | date: 'd MMM y' }}</th>
+            @for (price of day.prices; track $index) {
+              <td>{{ price === null ? 'No data' : (price | currency: 'INR' : 'symbol' : '1.0-2') }}</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</details>

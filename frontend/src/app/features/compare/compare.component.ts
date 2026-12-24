@@ -10,7 +10,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { EMPTY, Subject, catchError, debounceTime, forkJoin, switchMap } from 'rxjs';
 import { getErrorMessage } from '../../core/api-error';
 import { AuthService } from '../../core/auth.service';
@@ -27,6 +27,7 @@ import { ShoppingListService } from '../../core/shopping-list.service';
   imports: [
     CurrencyPipe,
     ReactiveFormsModule,
+    RouterLink,
     MatButtonModule,
     MatFormFieldModule,
     MatIconModule,

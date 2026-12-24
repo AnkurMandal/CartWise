@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text;
+using CartWise.Api.BackgroundJobs;
 using CartWise.Api.Data;
 using CartWise.Api.Entities;
 using CartWise.Api.Middleware;
@@ -24,6 +25,9 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 builder.Services.AddScoped<ICatalogRepository, CatalogRepository>();
 builder.Services.AddScoped<IItemRepository, ItemRepository>();
 builder.Services.AddScoped<IPriceRepository, PriceRepository>();
+builder.Services.AddScoped<IPriceHistoryRepository, PriceHistoryRepository>();
+builder.Services.AddScoped<IAlertRepository, AlertRepository>();
+builder.Services.AddScoped<INotificationRepository, NotificationRepository>();
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IShoppingListRepository, ShoppingListRepository>();
 
@@ -31,12 +35,17 @@ builder.Services.AddScoped<ICatalogService, CatalogService>();
 builder.Services.AddScoped<IItemService, ItemService>();
 builder.Services.AddScoped<IPriceService, PriceService>();
 builder.Services.AddScoped<IShoppingListService, ShoppingListService>();
+builder.Services.AddScoped<IAlertService, AlertService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 
 // Swap this one line to plug in a live price source later.
 builder.Services.AddScoped<IPriceProvider, DatabasePriceProvider>();
+
+builder.Services.AddScoped<PriceSnapshotJob>();
+builder.Services.AddScoped<AlertCheckJob>();
+builder.Services.AddHostedService<PriceMonitorWorker>();
 
 // Stop at startup with a clear message if the signing key is missing or too short to be safe.
 var jwt = builder.Configuration.GetSection("Jwt").Get<JwtSettings>() ?? new JwtSettings();

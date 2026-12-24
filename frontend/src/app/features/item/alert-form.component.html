@@ -1,0 +1,25 @@
+@if (alert(); as alert) {
+  <p>
+    You will be notified when the price goes below
+    <strong>{{ alert.targetPrice | currency: 'INR' : 'symbol' : '1.0-2' }}</strong>.
+  </p>
+  <button mat-stroked-button type="button" [disabled]="saving()" (click)="remove(alert)">Stop watching</button>
+} @else {
+  <p>Get a notification when any app sells this for less than your target price.</p>
+  <form [formGroup]="form" (ngSubmit)="save()">
+    <mat-form-field appearance="outline">
+      <mat-label>Notify me below</mat-label>
+      <span matTextPrefix>₹&nbsp;</span>
+      <input matInput type="number" formControlName="target" min="0.01" max="100000" step="any" inputmode="decimal">
+      @if (lowestPrice !== null) {
+        <mat-hint>Cheapest now: {{ lowestPrice | currency: 'INR' : 'symbol' : '1.0-2' }}</mat-hint>
+      }
+      <mat-error>Enter a price above ₹0.</mat-error>
+    </mat-form-field>
+    <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Set alert</button>
+  </form>
+}
+
+@if (error()) {
+  <p class="error-message" role="alert">{{ error() }}</p>
+}

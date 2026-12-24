@@ -26,6 +26,7 @@ export interface ItemComparison {
   itemId: number;
   name: string;
   unit: string;
+  categoryId: number;
   categoryName: string;
   lowestPrice: number | null;
   prices: StorePrice[];
@@ -100,4 +101,40 @@ export interface ShoppingList {
   storeOptions: StoreOrder[];
   bestSingleStore: StoreOrder | null;
   bestSplit: SplitOrder | null;
+}
+
+export interface PricePoint {
+  /** A day without a time, such as "2026-01-15". */
+  date: string;
+  amount: number;
+}
+
+export interface StoreHistory {
+  storeId: number;
+  storeName: string;
+  points: PricePoint[];
+}
+
+export interface Item {
+  id: number;
+  name: string;
+  unit: string;
+  categoryId: number;
+  categoryName: string;
+}
+
+export interface PriceAlert {
+  id: number;
+  itemId: number;
+  itemName: string;
+  itemUnit: string;
+  pincode: string;
+  targetPrice: number;
+}
+
+export interface AppNotification {
+  id: number;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
 }

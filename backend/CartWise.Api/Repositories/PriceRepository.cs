@@ -15,6 +15,8 @@ public class PriceRepository(AppDbContext db) : IPriceRepository
     public Task<Price?> GetAsync(int itemId, int storeId, string pincode) =>
         db.Prices.FirstOrDefaultAsync(p => p.ItemId == itemId && p.StoreId == storeId && p.Pincode == pincode);
 
+    public Task<List<string>> GetPincodesAsync() => db.Prices.Select(p => p.Pincode).Distinct().ToListAsync();
+
     public void Add(Price price) => db.Prices.Add(price);
 
     public Task SaveChangesAsync() => db.SaveChangesAsync();

@@ -6,9 +6,22 @@
 
   <nav>
     @if (auth.user(); as user) {
-      <a mat-button routerLink="/shopping-list">Shopping list</a>
+      @if (auth.isAdmin()) {
+        <a mat-button routerLink="/admin" aria-label="Manage items">
+          <mat-icon>edit_note</mat-icon><span class="label">Manage items</span>
+        </a>
+      }
+      <a mat-button routerLink="/shopping-list" aria-label="Shopping list">
+        <mat-icon>shopping_cart</mat-icon><span class="label">Shopping list</span>
+      </a>
+      <a mat-button routerLink="/alerts" [attr.aria-label]="'Alerts, ' + notifications.unreadCount() + ' unread'">
+        <mat-icon [matBadge]="notifications.unreadCount()" [matBadgeHidden]="notifications.unreadCount() === 0"
+          matBadgeColor="warn" matBadgeSize="small">notifications</mat-icon><span class="label">Alerts</span>
+      </a>
       <span class="user-name">{{ user.name }}</span>
-      <button mat-stroked-button type="button" (click)="logout()">Log out</button>
+      <button mat-button type="button" (click)="logout()" aria-label="Log out">
+        <mat-icon>logout</mat-icon><span class="label">Log out</span>
+      </button>
     } @else {
       <a mat-button routerLink="/login">Log in</a>
       <a mat-flat-button color="primary" routerLink="/register">Sign up</a>

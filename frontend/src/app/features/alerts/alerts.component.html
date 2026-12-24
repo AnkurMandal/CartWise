@@ -1,0 +1,41 @@
+<div class="page">
+  <h1>Alerts</h1>
+
+  @if (error()) {
+    <p class="error-message" role="alert">{{ error() }}</p>
+  }
+
+  <section class="panel">
+    <h2>Notifications</h2>
+    <ul>
+      @for (notification of notifications(); track notification.id) {
+        <li>
+          <span>{{ notification.message }}</span>
+          <small>{{ notification.createdAt | date: 'd MMM, h:mm a' }}</small>
+        </li>
+      } @empty {
+        <li>No price drops yet.</li>
+      }
+    </ul>
+  </section>
+
+  <section class="panel">
+    <h2>Items you are watching</h2>
+    <ul>
+      @for (alert of alerts(); track alert.id) {
+        <li>
+          <span>
+            <!-- Open the item in the same location that the alert is for. -->
+            <a [routerLink]="['/items', alert.itemId]" (click)="location.pincode.set(alert.pincode)">{{ alert.itemName }}</a>
+            {{ alert.itemUnit }}, below
+            {{ alert.targetPrice | currency: 'INR' : 'symbol' : '1.0-2' }} in {{ getCity(alert.pincode) }}
+          </span>
+          <button mat-button type="button" (click)="remove(alert)"
+            [attr.aria-label]="'Stop watching ' + alert.itemName">Stop watching</button>
+        </li>
+      } @empty {
+        <li>{{ alerts() ? 'You are not watching any items. Open an item to set a target price.' : 'Loading' }}</li>
+      }
+    </ul>
+  </section>
+</div>

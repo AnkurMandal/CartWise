@@ -2,18 +2,16 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { EMPTY, Observable, Subject, catchError, switchMap } from 'rxjs';
 import { getErrorMessage } from '../../core/api-error';
 import { LocationService } from '../../core/location.service';
 import { ShoppingList, ShoppingListItem } from '../../core/models';
-import { PINCODES } from '../../core/pincodes';
 import { ShoppingListService } from '../../core/shopping-list.service';
+import { PincodeSelectComponent } from '../../shared/pincode-select.component';
 import { OrderCardComponent } from './order-card.component';
 
 @Component({
@@ -23,11 +21,10 @@ import { OrderCardComponent } from './order-card.component';
     CurrencyPipe,
     RouterLink,
     MatButtonModule,
-    MatFormFieldModule,
     MatIconModule,
     MatProgressBarModule,
-    MatSelectModule,
     OrderCardComponent,
+    PincodeSelectComponent,
   ],
   templateUrl: './shopping-list.component.html',
   styleUrl: './shopping-list.component.scss',
@@ -35,10 +32,9 @@ import { OrderCardComponent } from './order-card.component';
 export class ShoppingListComponent implements OnInit {
   private readonly shoppingListService = inject(ShoppingListService);
   private readonly snackBar = inject(MatSnackBar);
+  private readonly location = inject(LocationService);
   private readonly destroyRef = inject(DestroyRef);
 
-  readonly location = inject(LocationService);
-  readonly pincodes = PINCODES;
   readonly maxQuantity = 99;
 
   readonly list = signal<ShoppingList | null>(null);
@@ -74,11 +70,6 @@ export class ShoppingListComponent implements OnInit {
 
   load() {
     this.load$.next();
-  }
-
-  changePincode(pincode: string) {
-    this.location.pincode.set(pincode);
-    this.load();
   }
 
   changeQuantity(item: ShoppingListItem, change: number) {

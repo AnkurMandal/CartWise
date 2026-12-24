@@ -13,6 +13,7 @@ export class AuthService {
   private readonly session = signal<AuthResponse | null>(loadSession());
 
   readonly user = computed(() => this.session()?.user ?? null);
+  readonly isAdmin = computed(() => this.user()?.role === 'Admin');
   readonly token = computed(() => this.session()?.token ?? null);
 
   register(name: string, email: string, password: string) {

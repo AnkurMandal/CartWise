@@ -10,6 +10,7 @@ public class PriceService(
     IItemRepository items,
     ICatalogRepository catalog,
     IPriceRepository prices,
+    IPriceHistoryRepository history,
     IPriceProvider priceProvider) : IPriceService
 {
     public async Task<PagedResult<ItemComparisonDto>> CompareAsync(CompareQuery query)
@@ -28,6 +29,23 @@ public class PriceService(
 
         var rows = await BuildRowsAsync([item], pincode);
         return rows[0];
+    }
+
+    /// <summary>Daily prices for the last few days, one series per store that sells the item.</summary>
+    public async Task<List<StoreHistoryDto>> GetHistoryAsync(int itemId, string pincode, int days)
+    {
+        if (!await items.ExistsAsync(itemId))
+            throw new NotFoundException($"Item {itemId} was not found.");
+
+        var from = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1 - days); // today counts as one day
+        var pointsByStore = (await history.GetForItemAsync(itemId, pincode, from)).ToLookup(h => h.StoreId);
+
+        return (await catalog.GetStoresAsync())
+            .Where(store => pointsByStore.Contains(store.Id))
+            .Select(store => new StoreHistoryDto(
+                store.Id, store.Name,
+                pointsByStore[store.Id].Select(h => new PricePointDto(h.Date, h.Amount)).ToList()))
+            .ToList();
     }
 
     /// <summary>Updates the price if it exists, otherwise adds it.</summary>
@@ -74,6 +92,6 @@ public class PriceService(
             return new StorePriceDto(store.Id, store.Name, price?.Amount, isCheapest, price?.UpdatedAt);
         }).ToList();
 
-        return new ItemComparisonDto(item.Id, item.Name, item.Unit, item.Category.Name, lowest, cells);
+        return new ItemComparisonDto(item.Id, item.Name, item.Unit, item.CategoryId, item.Category.Name, lowest, cells);
     }
 }

@@ -1,0 +1,80 @@
+<div class="page">
+  <div class="heading">
+    <h1>Manage items</h1>
+    <button mat-flat-button color="primary" type="button" [disabled]="!result()" (click)="openDialog(null)">Add item</button>
+  </div>
+
+  <div class="filters">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Search items</mat-label>
+      <input matInput type="search" [formControl]="search" maxlength="100">
+    </mat-form-field>
+    <app-pincode-select (changed)="load()"></app-pincode-select>
+  </div>
+
+  <div class="progress">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading items"></mat-progress-bar>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="panel message" role="alert">
+      <p class="error-message">{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    @if (result(); as page) {
+      <div class="panel table-panel">
+        <div class="table-scroll" role="region" aria-label="Items and prices" tabindex="0">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Category</th>
+                @for (store of stores(); track store.id) {
+                  <th scope="col" class="price">{{ store.name }}</th>
+                }
+                <th scope="col"><span class="cdk-visually-hidden">Edit</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of page.items; track item.itemId) {
+                <tr>
+                  <th scope="row">{{ item.name }} <small>{{ item.unit }}</small></th>
+                  <td>{{ item.categoryName }}</td>
+                  @for (price of item.prices; track price.storeId) {
+                    <td class="price">
+                      @if (price.amount === null) {
+                        <small>Not sold</small>
+                      } @else {
+                        {{ price.amount | currency: 'INR' : 'symbol' : '1.0-2' }}
+                      }
+                    </td>
+                  }
+                  <td>
+                    <button mat-button color="primary" type="button" (click)="openDialog(item)"
+                      [attr.aria-label]="'Edit ' + item.name + ' ' + item.unit">Edit</button>
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td [attr.colspan]="stores().length + 3">No items match your search.</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+
+        <mat-paginator
+          [length]="page.totalCount"
+          [pageIndex]="pageIndex"
+          [pageSize]="pageSize"
+          [hidePageSize]="true"
+          (page)="changePage($event)"
+          aria-label="Select page of items">
+        </mat-paginator>
+      </div>
+    }
+  }
+</div>

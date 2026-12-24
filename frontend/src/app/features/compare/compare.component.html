@@ -28,8 +28,8 @@
     </mat-form-field>
   </form>
 
-  <section class="results" [attr.aria-busy]="loading()">
-    <div class="progress">
+  <section class="panel results" [attr.aria-busy]="loading()">
+    <div class="progress inside">
       @if (loading()) {
         <mat-progress-bar mode="indeterminate" aria-label="Loading prices"></mat-progress-bar>
       }
@@ -67,7 +67,7 @@
                     <th scope="row">
                       <div class="item">
                         <div>
-                          {{ item.name }}
+                          <a [routerLink]="['/items', item.itemId]">{{ item.name }}</a>
                           <small>{{ item.unit }}</small>
                         </div>
                         <button mat-icon-button type="button" [disabled]="addingItemId() === item.itemId"

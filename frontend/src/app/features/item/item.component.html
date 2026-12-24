@@ -1,0 +1,68 @@
+<div class="page">
+  <a class="back" routerLink="/">Back to all items</a>
+
+  <div class="heading">
+    <h1>
+      {{ item()?.name ?? 'Item' }}
+      <small>{{ item()?.unit }}</small>
+    </h1>
+    <app-pincode-select (changed)="load()"></app-pincode-select>
+  </div>
+
+  <div class="progress">
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading item"></mat-progress-bar>
+    }
+  </div>
+
+  @if (error()) {
+    <div class="panel message" role="alert">
+      <p class="error-message">{{ error() }}</p>
+      <button mat-stroked-button type="button" (click)="load()">Try again</button>
+    </div>
+  } @else {
+    @if (item(); as item) {
+      <div class="columns">
+        <section class="panel">
+          <h2>Price history, last 30 days</h2>
+
+          <!-- Doubles as the chart legend and today's prices. -->
+          <ul class="legend">
+            @for (price of item.prices; track price.storeId) {
+              @if (price.amount !== null) {
+                <li>
+                  <span class="line" [style.background]="getStoreColor(price.storeId)"></span>
+                  {{ price.storeName }}
+                  <strong>{{ price.amount | currency: 'INR' : 'symbol' : '1.0-2' }}</strong>
+                  @if (price.isCheapest) {
+                    <small>Cheapest now</small>
+                  }
+                </li>
+              }
+            }
+          </ul>
+
+          @if (history().length > 0) {
+            <app-price-chart [history]="history()"></app-price-chart>
+          } @else {
+            <p>No price history for this location yet.</p>
+          }
+        </section>
+
+        <section class="panel">
+          <h2>Price drop alert</h2>
+          @if (auth.user()) {
+            <app-alert-form
+              [itemId]="item.itemId"
+              [pincode]="location.pincode()"
+              [lowestPrice]="item.lowestPrice">
+            </app-alert-form>
+          } @else {
+            <p>Log in to get a notification when this item gets cheaper.</p>
+            <a mat-stroked-button routerLink="/login">Log in</a>
+          }
+        </section>
+      </div>
+    }
+  }
+</div>

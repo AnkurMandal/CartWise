@@ -47,11 +47,22 @@ nav {
   }
 
   nav {
-    gap: 4px;
+    gap: 0;
   }
 
-  // The name does not fit next to the links on a phone.
-  .user-name {
+  nav a:has(mat-icon),
+  nav button {
+    min-width: 44px;
+    padding: 0 8px;
+
+    mat-icon {
+      margin: 0;
+    }
+  }
+
+  // Only the icons fit on a phone.
+  .user-name,
+  .label {
     display: none;
   }
 }

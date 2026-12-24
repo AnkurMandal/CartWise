@@ -56,6 +56,60 @@ a {
   color: #a3261d;
 }
 
+p {
+  margin: 0 0 16px;
+}
+
+small {
+  color: var(--text-muted);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+// ---------- Layout shared by all pages ----------
+
+.page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 24px;
+
+  @media (max-width: 720px) {
+    padding: 20px 16px;
+  }
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.panel {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+}
+
+.message {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+// Always takes up space, so the page does not jump when loading starts.
+.progress {
+  height: 4px;
+  margin: 12px 0;
+}
+
 // Shared by the login and register pages.
 .auth-page {
   max-width: 400px;

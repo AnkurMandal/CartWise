@@ -37,6 +37,8 @@ public class ItemRepository(AppDbContext db) : IItemRepository
     public Task<Item?> GetByIdAsync(int id) =>
         db.Items.Include(i => i.Category).FirstOrDefaultAsync(i => i.Id == id);
 
+    public Task<List<int>> GetAllIdsAsync() => db.Items.Select(i => i.Id).ToListAsync();
+
     public Task<bool> ExistsAsync(int id) => db.Items.AnyAsync(i => i.Id == id);
 
     public Task<bool> IsDuplicateAsync(string name, string unit, int? ignoreId = null) =>

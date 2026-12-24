@@ -5,7 +5,7 @@ namespace CartWise.Api.Dtos;
 
 /// <summary>One row of the comparison table: an item with its price in every store.</summary>
 public record ItemComparisonDto(
-    int ItemId, string Name, string Unit, string CategoryName,
+    int ItemId, string Name, string Unit, int CategoryId, string CategoryName,
     decimal? LowestPrice, List<StorePriceDto> Prices);
 
 /// <summary>One cell of the comparison table. Amount is null when the store does not sell the item.</summary>

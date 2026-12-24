@@ -8,6 +8,7 @@ public interface IItemRepository
     Task<(List<Item> Items, int TotalCount)> SearchAsync(string? search, int? categoryId, int page, int pageSize);
 
     Task<Item?> GetByIdAsync(int id);
+    Task<List<int>> GetAllIdsAsync();
     Task<bool> ExistsAsync(int id);
 
     /// <summary>Checks if another item already uses this name and unit.</summary>

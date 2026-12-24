@@ -28,6 +28,15 @@ public class PricesController(IPriceService prices) : ControllerBase
         int itemId, [FromQuery, Required, Pincode] string pincode) =>
         await prices.CompareItemAsync(itemId, pincode);
 
+    /// <summary>Gets the daily prices of one item for the last few days, per store.</summary>
+    [HttpGet("history/{itemId:int}")]
+    [ProducesResponseType<List<StoreHistoryDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<List<StoreHistoryDto>>> GetHistory(
+        int itemId, [FromQuery, Required, Pincode] string pincode, [FromQuery, Range(7, 365)] int days = 30) =>
+        await prices.GetHistoryAsync(itemId, pincode, days);
+
     /// <summary>Adds or updates the price of an item in one store at one pincode. Admin only.</summary>
     [HttpPut]
     [Authorize(Roles = UserRoles.Admin)]

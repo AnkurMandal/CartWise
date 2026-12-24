@@ -1,0 +1,51 @@
+<h2 mat-dialog-title>{{ data.item ? 'Edit item' : 'Add item' }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    <mat-form-field appearance="outline">
+      <mat-label>Name</mat-label>
+      <input matInput formControlName="name" maxlength="150">
+      <mat-error>Enter a name.</mat-error>
+    </mat-form-field>
+
+    <div class="row">
+      <mat-form-field appearance="outline">
+        <mat-label>Unit</mat-label>
+        <input matInput formControlName="unit" placeholder="500 g" maxlength="30">
+        <mat-error>Enter a unit.</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Category</mat-label>
+        <mat-select formControlName="categoryId">
+          @for (category of data.categories; track category.id) {
+            <mat-option [value]="category.id">{{ category.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <h3>Prices at {{ data.pincode }}</h3>
+    <p>Leave a price empty if the app does not sell this item. Saved prices can be changed but not removed.</p>
+
+    <div class="row" formArrayName="prices">
+      @for (store of data.stores; track store.id; let i = $index) {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ store.name }}</mat-label>
+          <span matTextPrefix>₹&nbsp;</span>
+          <input matInput type="number" [formControlName]="i" min="0.01" max="100000" step="any" inputmode="decimal">
+          <mat-error>Enter a price above ₹0.</mat-error>
+        </mat-form-field>
+      }
+    </div>
+
+    @if (error()) {
+      <p class="error-message" role="alert">{{ error() }}</p>
+    }
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button color="primary" type="submit" [disabled]="saving()">Save</button>
+  </mat-dialog-actions>
+</form>
