@@ -19,6 +19,9 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     {
         // Every decimal in this app is money, so set the SQL type once for all of them.
         builder.Properties<decimal>().HavePrecision(10, 2);
+
+        // Every DateTime is stored in UTC.
+        builder.Properties<DateTime>().HaveConversion<UtcDateTimeConverter>();
     }
 
     protected override void OnModelCreating(ModelBuilder builder)
